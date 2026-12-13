@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   ipa:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Make the Xcode project
