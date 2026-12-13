@@ -1,0 +1,27 @@
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the Xcode project
+        run: brew install xcodegen && xcodegen generate
+      - name: Build without signing
+        run: |
+          xcodebuild -project Orpheon.xcodeproj -scheme Orpheon -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package the IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Orpheon.app Payload/
+          zip -qr Orpheon-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Orpheon-ipa
+          path: Orpheon-unsigned.ipa
